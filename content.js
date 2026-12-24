@@ -38,7 +38,7 @@ window.GAME = {
     question: 'Which film is it?',
     answers: ['frankenstein', 'frankinstein', 'frankenshtein', 'فرانکنشتاین', 'فرانکشتاین', 'فرانکنشتین', 'فرانکشتین', 'فرانکنستین'], reveal: 'Frankenstein',
     hints: ['A scientist, a storm, and a very bad idea.', 'It starts with F. People always give his name to the monster.'],
-    after: 'Of course. He was put together from pieces, too. You open the box, and the film inside is cut into four.',
+    after: 'Of course. He was put together from pieces, too. But when you open the box, there’s a different film inside. It’s cut into four, and you two are in it.',
   },
 
   // Five notes hidden around the town, in your voice. Make them yours.
@@ -166,7 +166,7 @@ window.GAME = {
       story: 'The film ends. The credits say it was based on the first game you two ever played together.',
       question: 'What was the first game we played together?',
       answers: ['the quarry', 'quarry', 'quary', 'querry', 'کواری', 'د کواری', 'کوآری', 'کوری'], reveal: 'The Quarry',
-      hints: ['A summer camp, something in the woods, and a lot of bad decisions.', 'Two words. The second one starts with Q.'],
+      hints: ['The camp, the campfire, the full moon. You’ve been there before, with a controller in your hands.', 'Two words. The second one starts with Q.'],
       after: "We made some terrible decisions in that game. Playing it with you wasn't one of them.",
       riddle: "I'm better with two people than one.",
     },

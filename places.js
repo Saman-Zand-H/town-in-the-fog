@@ -1,7 +1,7 @@
 // The rooms and puzzles. game.js calls this once and hands over its drawing and card helpers.
 window.PLACES = api => {
 'use strict';
-const { G, save, me, r, glow, person, cat, pine, bulbs, shade, make, rng, clamp, lerp, part, el, button, show, dark, hide, toast, play, store, wheels,
+const { G, save, me, r, word, glow, person, cat, pine, bulbs, shade, make, rng, clamp, lerp, part, el, button, show, dark, hide, toast, play, store, wheels,
   enterRoom, leaveRoom, openClue, outcome, toTable, on, say, answerForm, hintLine } = api;
 const F = save.flags;
 const set = (...names) => { for (const n of names) F[n] = true; store(); };
@@ -159,12 +159,38 @@ async function songGuess() { // something is playing on the line: name the song
 }
 
 /* ---------- 4. the cinema ---------- */
-function frame(i) { // four little pictures of the two of you, 72 x 44
-  const { her, me: him } = { her: G.her, me: G.me };
-  if (i === 0) { r(0, 0, 72, 44, '#8fc3ea'); r(56, 5, 7, 7, '#fff3c4'); r(0, 34, 72, 10, '#8fae7c'); r(35, 14, 2, 21, '#39436e'); r(33, 9, 6, 6, '#ffe9a8'); person(11, 40, her, { face: -1 }); person(61, 40, him); }
-  if (i === 1) { r(0, 0, 72, 44, '#8b5242'); r(24, 3, 24, 13, '#ffd98a'); r(35, 3, 1, 13, '#5b3530'); r(0, 38, 72, 6, '#5b3530'); r(27, 27, 18, 2, '#fff1d6'); r(35, 29, 2, 10, '#fff1d6'); r(29, 23, 4, 4, '#fff'); r(39, 23, 4, 4, '#fff'); person(18, 41, her); person(54, 41, him, { face: -1 }); }
-  if (i === 2) { r(0, 0, 72, 44, '#4f5f8c'); r(0, 38, 72, 6, '#3a466f'); for (let j = 0; j < 26; j++) r((j * 23 + t() * 20) % 72, (j * 17 + t() * 70) % 40, 1, 3, '#a9bce8'); person(31, 42, her); person(43, 42, him, { face: -1 }); for (let j = 0; j < 7; j++) r(37 - (8 + j * 2), 3 + j, 16 + j * 4, 1, j % 3 ? '#c8323f' : '#e25560'); r(37, 10, 1, 18, '#2a1b2e'); }
-  if (i === 3) { r(0, 0, 72, 44, '#5a3a78'); r(6, 5, 14, 11, '#1a2352'); r(0, 38, 72, 6, '#3d2752'); pine(63, 39, 28, '#2f6b52'); r(12, 20, 44, 19, '#c98a5c'); r(9, 25, 5, 14, '#a8643c'); r(54, 25, 5, 14, '#a8643c'); person(23, 40, her); person(46, 40, him, { face: -1 }); cat(35, 41, 1, true); }
+const WOLF = ['.............##..', '............###..', '...........###...', '.......##.####...', '........#####....', '.......######....', '......#######....', '..###########....', '.############....', '############.....', '##.#######.##....', '#..##......##....', '#...#......#.....', '...##.....##.....'];
+function frame(i) { // the film, 72 x 44: a summer camp, a campfire, a full moon, and sunrise if you make it
+  const her = G.her, him = G.me, ball = (x, y, rad, col) => { for (let j = -rad; j <= rad; j++) { const w = Math.round(Math.sqrt((rad + .4) ** 2 - j * j) - .2); r(x - w, y + j, w * 2 + 1, 1, col); } };
+  if (i === 0) { // arriving
+    r(0, 0, 72, 44, '#93d2ee'); ball(63, 7, 4, '#fff3c4'); for (const [x, h] of [[2, 22], [14, 26], [29, 21], [40, 25], [55, 20], [69, 24]]) pine(x, 31, h, '#3f7d5a', '#5a9a70');
+    r(0, 29, 72, 3, '#5fa8d8'); r(0, 32, 72, 12, '#86b566'); r(0, 38, 72, 6, '#c9a873');
+    r(4, 11, 2, 26, '#5b3530'); r(23, 11, 2, 26, '#5b3530'); r(1, 2, 27, 11, '#5b3530'); r(2, 3, 25, 9, '#f0dcae'); word('CAMP', 6, 5, '#7d1420');
+    r(49, 20, 23, 15, '#e8a23c'); r(49, 20, 23, 3, '#fff1d6'); r(52, 24, 7, 5, '#35406f'); r(61, 24, 8, 5, '#35406f'); r(49, 31, 23, 1, '#fff1d6'); for (const x of [52, 65]) { r(x, 33, 5, 5, '#1a1428'); r(x + 2, 35, 1, 1, '#8b98bf'); }
+    person(15, 42, her); person(41, 42, him, { face: -1 });
+  }
+  if (i === 1) { // the last evening
+    r(0, 0, 72, 44, '#1a1f52'); r(0, 18, 72, 14, '#2c2a63'); for (let k = 0; k < 26; k++) r((k * 29) % 72, (k * 11) % 20, 1, 1, '#c9d3ff');
+    for (const [x, h] of [[3, 24], [18, 20], [54, 21], [69, 26]]) pine(x, 34, h, '#16263f', '#1f3450');
+    r(29, 18, 16, 14, '#3d2a35'); for (let k = 0; k < 6; k++) r(37 - 3 - k * 1.6, 12 + k, 7 + k * 3.2, 1, '#2a1b2e'); r(34, 22, 5, 5, '#ffd98a');
+    r(0, 32, 72, 12, '#28353a'); glow(36, 34, 34, '#ff9d3c', .75); r(30, 39, 13, 2, '#5b3530'); r(32, 38, 9, 1, '#8b5242');
+    for (let k = 0; k < 5; k++) { const h = 6 + Math.sin(t() * 9 + k * 2) * 3; r(32 + k * 2, 38 - h, 2, h, k % 2 ? '#ff7a2c' : '#ffd25c'); }
+    person(13, 42, her); person(60, 42, him, { face: -1 }); r(18, 32, 8, 1, '#8b5242'); r(26, 31, 3, 3, '#fff'); r(48, 32, 7, 1, '#8b5242'); r(46, 31, 3, 3, '#fff');
+  }
+  if (i === 2) { // one night too many
+    r(0, 0, 72, 44, '#0c1030'); ball(55, 13, 11, '#f4edc6'); ball(51, 10, 2, '#dcd3a4'); ball(60, 17, 1, '#dcd3a4'); glow(55, 13, 34, '#f4edc6', .35);
+    for (let k = 0; k < 15; k++) r(40 + Math.max(0, 6 - k), 24 + k, 32, 1, '#05070f');
+    WOLF.forEach((row, y) => [...row].forEach((b, x) => b === '#' && r(46 + x, 11 + y, 1, 1, '#05070f'))); // it howls
+    for (const [x, h] of [[1, 34], [20, 26], [36, 30]]) pine(x, 36, h, '#0a1a26', '#10273a'); r(0, 35, 72, 9, '#111a2e');
+    if (t() % 3 > .2) for (const x of [64, 67]) r(x, 31, 2, 1, '#ff4438');
+    person(12, 42, her, { walk: t() * 13, face: -1 }); person(31, 42, him, { walk: t() * 13 + 1.5, face: -1 });
+  }
+  if (i === 3) { // still alive
+    r(0, 0, 72, 44, '#ff9f7a'); r(0, 0, 72, 7, '#c86f8e'); r(0, 7, 72, 6, '#e98486'); r(0, 19, 72, 6, '#ffc58a'); ball(38, 23, 9, '#fff3c4'); glow(38, 22, 36, '#ffe2a0', .7);
+    for (const [x, h] of [[3, 20], [11, 15], [62, 16], [70, 21]]) pine(x, 27, h, '#5a4560', '#75587a');
+    r(0, 25, 72, 9, '#d9808a'); for (let k = 0; k < 4; k++) r(31 + k, 26 + k * 2, 15 - k * 2, 1, '#fff3c4'); r(0, 33, 72, 11, '#5c6b4a'); r(0, 33, 72, 1, '#8a8f58');
+    person(17, 42, her); person(34, 42, him, { face: -1 }); cat(57, 42, -1, true);
+  }
 }
 function film(done) {
   const order = [2, 0, 3, 1], box = el('div', 'film'), cells = []; let picked = -1, over = false;
@@ -201,7 +227,7 @@ const cinema = {
   },
   spots: () => [
     { x: 16, label: 'Leave', quiet: true, act: leaveRoom },
-    { x: 41, reach: 9, label: 'Read the poster', act: () => look('“Tonight only: a film about two people and one very important cat.”') },
+    { x: 41, reach: 9, label: 'Read the poster', act: () => look('“Tonight only: a summer camp, a full moon, and one night too many.”') },
     ...(F.key ? [] : [{ x: 67, reach: 14, label: 'Look underneath', act: key }]),
     { x: 114, reach: 15, label: 'The projector', act: projector },
     { x: 203, reach: 22, label: F.film ? 'Sit down' : 'Look at the seats', act: () => (F.film ? openClue() : look('The two best seats in the house. There’s nothing on the screen.')) },
@@ -222,7 +248,7 @@ function projector() {
   if (!F.key) return look('The film is locked inside. There has to be a key somewhere.');
   if (!F.title) return title();
   const done = () => { if (F.film) return; set('film'); hide(); toast('The film is running.'); };
-  panel('The film is in pieces', 'Put the story back in order. Tap two pieces to swap them.', film(done), help(['It starts with two strangers. It ends with a cat on the couch.', 'Strangers, café, umbrella, couch.'], done), away());
+  panel('The film is in pieces', 'Put the night back in order. Tap two pieces to swap them.', film(done), help(['It starts on a sunny afternoon. It ends at sunrise, if they make it.', 'The camp sign, the campfire, the full moon, the sunrise.'], done), away());
 }
 function title() { // guess the film from three emojis
   const q = G.film, note_ = el('p', 'say'), right = () => { set('title'); play('yes'); look(q.after, projector); };

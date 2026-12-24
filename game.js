@@ -178,7 +178,7 @@ function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16);
   return '#' + [16, 8, 0].map((s, i) => clamp(Math.round(((n >> s) & 255) * (k[i] ?? k)), 0, 255).toString(16).padStart(2, '0')).join('');
 }
-const FONT = { A: '010 101 111 101 101', C: '011 100 100 100 011', E: '111 100 110 100 111', F: '111 100 110 100 100', I: '1 1 1 1 1', N: '1001 1101 1011 1001 1001', M: '10001 11011 10101 10001 10001', S: '011 100 010 001 110', T: '111 010 010 010 010', O: '010 101 101 101 010' };
+const FONT = { A: '010 101 111 101 101', C: '011 100 100 100 011', E: '111 100 110 100 111', F: '111 100 110 100 100', I: '1 1 1 1 1', N: '1001 1101 1011 1001 1001', M: '10001 11011 10101 10001 10001', S: '011 100 010 001 110', T: '111 010 010 010 010', O: '010 101 101 101 010', P: '110 101 110 100 100' };
 
 /* ---------- the town ---------- */
 const cv = $('world'), c = cv.getContext('2d');
@@ -959,7 +959,7 @@ addEventListener('blur', () => { keys.left = keys.right = false; });
 
 if (params.has('test')) window.sound = () => ({ song: !!song, level: songGain?.gain.value, music: music?.gain.value, eerie, rush, cutoff: muffle?.frequency.value, echo: echo?.gain.value, heard: heard.join(' ') }), window.spook = spook;
 const P = window.PLACES({
-  G, save, me, r, glow, person, cat, pine, bulbs, shade, make, rng, clamp, lerp, part, el, button, show, dark, hide, toast, play, store, wheels, card,
+  G, save, me, r, word, glow, person, cat, pine, bulbs, shade, make, rng, clamp, lerp, part, el, button, show, dark, hide, toast, play, store, wheels, card,
   enterRoom, leaveRoom, openClue, outcome, toTable, answerForm, hintLine, play_scene, pause, say: say_, GY: () => GY, now: () => now, ctx: () => ctx, hiss: v => { hissHold = v; }, playSong, songReady, unmute, quiet: () => muted,
   on(g, fn) { const keep = ctx; ctx = g; fn(); ctx = keep; },
 });
