@@ -76,38 +76,71 @@ const sfx = {
   big: () => [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, ac.currentTime + i * .1, 1.6, 'triangle', .17)),
 };
 const play = name => { if (ac && !muted) sfx[name](); };
-// Silent Night (1818, public domain), as a slow music box
+// Silent Night (1818, public domain) on a music box. In the fog it is minor, detuned and keeps running down;
+// every memory gives one of the flat notes back, so by the last house it's the song everyone knows.
 const N = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99, A: 880, B: 987.77, c: 1046.5, d: 1174.66, e: 1318.51, f: 1396.91, '-': 0 };
+const FLAT = { E: .6, e: .6, A: .45, B: .7 }; // flat while the fog is thicker than this
 const SONG = 'G1.5 A.5 G1 E3 G1.5 A.5 G1 E3 d2 d1 B3 c2 c1 G3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 A2 A1 c1.5 B.5 A1 G1.5 A.5 G1 E3 d2 d1 f1.5 d.5 B1 c3 e3 c1.5 G.5 E1 G1.5 F.5 D1 C5 -4'
-  .split(' ').map(s => [N[s[0]], +s.slice(1)]);
-let songAt = 0, songI = 0;
-// her song: slow and muffled in the fog, and it wakes up as the town comes back
-let song = null, songGain = null, songState = G.music?.file ? 'loading' : 'none';
-const seconds = v => String(v || 0).split(':').reduce((a, b) => a * 60 + +b, 0);
-async function loadSong() {
-  try {
-    const res = await fetch(G.music.file); if (!res.ok) throw 0;
-    const buffer = await ac.decodeAudioData(await res.arrayBuffer()), from = seconds(G.music.from), to = seconds(G.music.to) || buffer.duration;
-    song = ac.createBufferSource(); songGain = ac.createGain(); songGain.gain.value = 0;
-    Object.assign(song, { buffer, loop: true, loopStart: from, loopEnd: Math.min(to, buffer.duration) });
-    song.connect(songGain).connect(music); song.start(0, from); songState = 'on';
-  } catch { songState = 'none'; } // no file: keep the music box
-}
-function mix(clear, loud) { // clear: 0 = deep fog, 1 = clear night
+  .split(' ').map(s => [s[0], +s.slice(1)]);
+let songAt = 0, songI = 0, eerie = 1, rush = false, wind = 1, spookAt = 0, echo = null, noiseBuf = null;
+const heard = []; // what was played, for the test script
+function mix(clear, hurry = false) { // clear: 0 = deep fog, 1 = clear night
   if (!ac) return; const t = ac.currentTime;
-  muffle.frequency.setTargetAtTime(600 + clear ** 2 * (song ? 17000 : 9000), t, .4);
-  if (song) { song.playbackRate.setTargetAtTime(.82 + clear * .18, t, .5); songGain.gain.setTargetAtTime(loud, t, .4); }
+  eerie = 1 - clear; rush = hurry;
+  muffle.frequency.setTargetAtTime(1000 + clear ** 2 * 8600, t, .4); echo.gain.setTargetAtTime(eerie * .85, t, .4);
 }
 function pump() {
-  if (songState !== 'none') return;
   if (!ac || ac.state !== 'running') return;
   if (songAt < ac.currentTime) songAt = ac.currentTime + .1;
   while (songAt < ac.currentTime + 1.5) {
-    const [f, beats] = SONG[songI];
-    const bend = 2 ** (-(fog * (18 + Math.random() * 42)) / 1200), gap = fog > .6 && Math.random() < .22;
-    if (f && !gap) { tone(f * bend, songAt, 1.8, 'triangle', .1, music); tone(f * 2, songAt, .9, 'sine', .04, music); if (beats >= 2) tone(f / 4, songAt, 2.2, 'sine', .08, music); }
-    songAt += beats * (.56 + fog * .24); songI = (songI + 1) % SONG.length;
+    const [name, beats] = SONG[songI], flat = eerie > (FLAT[name] ?? 2);
+    if (eerie > .6 && !rush && wind === 1 && Math.random() < .06) wind = .85; // the spring starts to run out
+    if (eerie <= .6 || rush) wind = 1;
+    const f = N[name] * 2 ** (-((flat ? 100 : 0) + eerie * (10 + Math.random() * 34) + (1 - wind) * 330) / 1200);
+    const beat = rush ? .3 : (.56 + eerie * .3) * (1 + (1 - wind) * 1.9), lost = eerie > .6 && wind === 1 && Math.random() < .1;
+    if (f && !lost) {
+      const v = 1.8 - eerie * .8; tone(f, songAt, 1.8, 'triangle', .1 * v, music); tone(f * 2, songAt, .9, 'sine', .04 * v, music); if (beats >= 2) tone(f / 4, songAt, 2.2, 'sine', .08 * v, music);
+      if (eerie > .55) tone(f / 2 * 1.021, songAt + beat * .5, 2.4, 'sine', .055 * eerie, music); // a second box, a little late and a little wrong
+      heard.push(name + (flat ? 'b' : '')); if (heard.length > 40) heard.shift();
+    }
+    songAt += beats * beat; songI = (songI + 1) % SONG.length;
+    if (wind < 1 && (wind -= .15) < .2) { // it stops. then somebody winds it up again
+      songAt += 2 + Math.random() * 2; for (let i = 0; i < 5; i++) tone(1500 + (i % 2) * 260, songAt + i * .17, .05, 'square', .035, music);
+      songAt += 1.5; wind = 1; songI = 0; heard.push('wound');
+    }
   }
+  if (ac.currentTime > spookAt) { if (spookAt && eerie > .55 && !rush && !song) spook(); spookAt = ac.currentTime + 11 + Math.random() * 14; }
+}
+function spook(kind = Math.floor(Math.random() * 4)) { // far away, somewhere to the left or the right
+  const t = ac.currentTime + .05, side = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain(); if (side.pan) side.pan.value = Math.random() < .5 ? -.75 : .75;
+  side.connect(out); side.connect(echo.input); heard.push('spook' + kind);
+  const swell = (node, len, vol) => { const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + len * .55); g.gain.linearRampToValueAtTime(0, t + len); node.connect(g).connect(side); };
+  if (kind === 0) [0, .42, .84].forEach((d, i) => { tone(105 - i * 6, t + d, .3, 'triangle', .26, side); tone(212, t + d, .12, 'sine', .1, side); }); // knocking
+  if (kind === 1) [0, 1.5].forEach(d => { const n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); n.buffer = noiseBuf; n.loop = true; b.type = 'bandpass'; b.Q.value = 1.6; b.frequency.setValueAtTime(d ? 520 : 760, t + d); b.frequency.linearRampToValueAtTime(d ? 340 : 980, t + d + 1.2); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.11, t + d + .6); g.gain.linearRampToValueAtTime(0, t + d + 1.3); n.connect(b).connect(g).connect(side); n.start(t + d); n.stop(t + d + 1.4); }); // breathing in, breathing out
+  if (kind === 2) { const o = ac.createOscillator(), b = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(61, t + 3.4); b.type = 'lowpass'; b.frequency.value = 420; o.connect(b); swell(b, 3.4, .13); o.start(t); o.stop(t + 3.5); } // something heavy, moving
+  if (kind === 3) { const o = ac.createOscillator(), v = ac.createOscillator(), d = ac.createGain(); v.frequency.value = 5.2; d.gain.value = 5; v.connect(d).connect(o.frequency); [[392, 0], [415.3, .9], [392, 1.2], [311.1, 1.9]].forEach(([f, at]) => o.frequency.setTargetAtTime(f, t + at, .06)); o.frequency.setValueAtTime(392, t); swell(o, 4.2, .05); for (const n of [o, v]) { n.start(t); n.stop(t + 4.3); } } // someone humming the same song
+}
+// the song she has to name: it comes out of the static on the phone line
+let song = null, songGain = null, songBuffer = null, songLoad = null;
+const loadSong = () => fetch(G.song.file).then(r => (r.ok ? r.arrayBuffer() : Promise.reject())).then(b => ac.decodeAudioData(b)).then(b => { songBuffer = b; return true; }).catch(() => false);
+const songReady = async () => { // false: no sound on this phone, or the file never came
+  if (!ac) return false; if (songBuffer) return true;
+  return Promise.race([songLoad.then(ok => ok || loadSong()), new Promise(r => setTimeout(r, 5000, false))]);
+};
+function playSong(level) { // 0 to 1, or null to hang up
+  if (!ac || (level != null && !songBuffer)) return; const t = ac.currentTime;
+  if (level == null) { if (song) { songGain.gain.setTargetAtTime(0, t, .12); song.stop(t + .8); song = null; music.gain.setTargetAtTime(.55, t + .6, .5); } return; }
+  if (!song) {
+    const hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 180; lp.type = 'lowpass'; lp.frequency.value = 6500; // a phone line, but clear enough to know the song
+    song = ac.createBufferSource(); songGain = ac.createGain(); songGain.gain.value = 0;
+    Object.assign(song, { buffer: songBuffer, loop: true, loopStart: G.song.from, loopEnd: Math.min(G.song.to, songBuffer.duration) });
+    song.connect(hp).connect(lp).connect(songGain).connect(out); song.start(0, G.song.from);
+  }
+  songGain.gain.setTargetAtTime(level * .42, t, .08); music.gain.setTargetAtTime(.55 * (1 - level), t, .1);
+}
+function unmute() { // she pressed play, so she wants to hear it, even with the iPhone's silent switch on
+  try { navigator.audioSession.type = 'playback'; } catch {}
+  if (muted) $('mute').onclick(); ac?.resume();
 }
 function startSound() {
   if (ac) return;
@@ -117,12 +150,15 @@ function startSound() {
   out = ac.createGain(); out.connect(ac.destination);
   music = ac.createGain(); music.gain.value = .55;
   muffle = ac.createBiquadFilter(); muffle.type = 'lowpass'; music.connect(muffle).connect(out);
+  const hall = ac.createConvolver(), tail = ac.createBuffer(2, ac.sampleRate * 2.8, ac.sampleRate); // the empty town answers
+  for (const ch of [0, 1]) { const d = tail.getChannelData(ch); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3; }
+  hall.buffer = tail; echo = ac.createGain(); echo.gain.value = 0; echo.input = hall; muffle.connect(hall).connect(echo).connect(out);
   drone = ac.createGain(); drone.gain.value = 0; drone.connect(out);
   for (const f of [55, 58.3, 110.4, 164]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = f > 100 ? 'sine' : 'triangle'; o.frequency.value = f; g.gain.value = f > 150 ? .25 : .6; o.connect(g).connect(drone); o.start(); }
-  const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), data = noise.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const noise = noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), data = noise.getChannelData(0); for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   const src = ac.createBufferSource(), band = ac.createBiquadFilter(); src.buffer = noise; src.loop = true; band.type = 'bandpass'; band.frequency.value = 1700; band.Q.value = .7;
   hiss = ac.createGain(); hiss.gain.value = 0; src.connect(band).connect(hiss).connect(out); src.start();
-  ac.resume(); if (songState === 'loading') loadSong(); setInterval(pump, 400); pump();
+  ac.resume(); songLoad = loadSong(); setInterval(pump, 400); pump();
 }
 function drawMute() {
   $('mute').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${muted ? '<path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/>'}</svg>`;
@@ -272,19 +308,31 @@ const draw = {
 function person(x, y, look, { walk = 0, face = 1, wave = false } = {}) {
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(face, 1);
   const st = walk ? Math.round(Math.sin(walk) * 3) : 0, bob = walk ? Math.abs(Math.round(Math.cos(walk))) : 0;
-  const dark = shade(look.coat, .72), hair = look.hair;
+  const { coat, hair, skin, scarf, plaid } = look, dark = shade(coat, .74), light = shade(hair, 1.55), curly = look.hairStyle === 'curly';
   ctx.globalAlpha = .25; r(-7, -1, 14, 2, '#1b2350'); ctx.globalAlpha = 1;
   r(-4 - st, -5, 3, 5, '#2b2440'); r(-4 - st, -1, 4, 1, '#1a1428'); r(1 + st, -5, 3, 5, '#362d50'); r(1 + st, -1, 4, 1, '#1a1428');
   ctx.translate(0, -bob);
-  if (look.hairStyle === 'long') r(-7, -24, 5, 14, shade(hair, .85));
-  r(-5, -15, 10, 10, look.coat); r(-6, -7, 12, 3, look.coat); r(-6, -5, 12, 1, dark); r(3, -14, 1, 8, dark);
-  if (wave) { const k = Math.sin(now * 8) > 0 ? 1 : 0; r(4, -21, 3, 8, dark); r(4 + k, -23, 3, 3, look.skin); } else { r(-2 + Math.round(st * .7), -13, 3, 6, dark); r(-2 + Math.round(st * .7), -7, 3, 2, look.skin); }
-  r(-5, -25, 10, 10, look.skin); r(3, -18, 2, 1, '#e58f86');
-  r(-6, -27, 12, 4, hair); r(-6, -25, 4, look.hairStyle === 'long' ? 11 : 6, hair); r(2, -24, 4, 1, hair);
-  r(2, -21, 1, 2, '#2a1b2e');
-  if (look.glasses) { r(0, -22, 5, 1, '#2a1b2e'); r(0, -19, 5, 1, '#2a1b2e'); r(0, -22, 1, 4, '#2a1b2e'); r(4, -22, 1, 4, '#2a1b2e'); r(-3, -21, 3, 1, '#2a1b2e'); }
-  if (look.hat) { r(-6, -28, 12, 5, look.hat); r(-6, -24, 12, 2, shade(look.hat, 1.25)); r(-2, -31, 4, 3, '#fff'); }
-  r(-5, -16, 11, 2, look.scarf); r(-5, -14, 3, 6, look.scarf); r(-5, -9, 3, 1, shade(look.scarf, .8));
+  r(-5, -15, 10, 10, coat); r(-6, -7, 12, 3, coat); r(-6, -5, 12, 1, dark); r(-5, -15, 1, 8, dark);
+  if (look.zip) { r(3, -16, 1, 11, look.zip); r(3, -13, 1, 2, '#f2f4fa'); }
+  if (wave) { const k = Math.sin(now * 8) > 0 ? 1 : 0; r(5, -20, 3, 7, dark); r(6 + k, -23, 3, 3, skin); } else { r(-2 + Math.round(st * .7), -13, 3, 6, dark); r(-2 + Math.round(st * .7), -7, 3, 2, skin); }
+  r(-5, -25, 10, 10, skin); r(4, -20, 1, 1, shade(skin, .86));
+  if (look.stubble) { r(-2, -17, 7, 2, look.stubble); r(-3, -19, 1, 3, look.stubble); r(3, -19, 2, 1, look.stubble); r(3, -18, 2, 1, '#c9766c'); }
+  else { r(1, -19, 2, 1, '#eb9a8c'); r(3, -18, 2, 1, '#c4524f'); }
+  r(2, -22, 1, 2, '#2a1b2e'); r(1, -24, 3, 1, hair);
+  if (curly) { // messy curls, over the forehead and down the back of the neck
+    r(-6, -27, 11, 3, hair); r(-7, -25, 4, 8, hair); r(-6, -17, 3, 2, hair); r(-8, -23, 1, 3, hair); r(-8, -19, 1, 2, hair);
+    r(-5, -28, 3, 1, hair); r(-1, -29, 4, 2, hair); r(3, -28, 2, 2, hair); r(5, -26, 1, 2, hair); r(-3, -24, 2, 2, hair); r(0, -25, 2, 1, hair); r(4, -24, 1, 1, hair);
+    r(-4, -27, 2, 1, light); r(0, -28, 2, 1, light); r(-6, -23, 1, 2, light); r(-5, -19, 1, 1, light); r(3, -26, 1, 1, light);
+  } else { // a short bob, tucked behind the ear
+    r(-6, -27, 10, 2, hair); r(-5, -28, 8, 1, hair); r(-7, -26, 4, 11, hair); r(-8, -23, 1, 7, hair); r(-3, -25, 3, 1, hair); r(-3, -24, 2, 2, hair); r(4, -26, 1, 4, hair);
+    r(-4, -27, 5, 1, light); r(-6, -24, 1, 5, light);
+  }
+  r(-2, -21, 1, 2, shade(skin, .86)); if (look.earring) r(-2, -19, 1, 1, look.earring);
+  if (scarf) { // big, warm and checked
+    const [cream, orange] = plaid;
+    r(-6, -16, 12, 4, scarf); r(-5, -12, 4, 8, scarf); r(-7, -15, 1, 2, scarf);
+    r(-6, -14, 12, 1, orange); for (const i of [-4, 0, 4]) { r(i, -16, 1, 4, cream); } r(-3, -12, 1, 8, cream); r(-5, -9, 4, 1, orange); r(-5, -6, 4, 1, cream); r(-5, -4, 1, 1, cream); r(-3, -4, 1, 1, cream);
+  } else r(-4, -16, 9, 2, dark); // a high collar
   ctx.restore();
 }
 
@@ -343,7 +391,7 @@ function radio(dt) {
   if (lvl !== radioLevel && Math.random() < .3) { radioLevel = lvl; $('radio').querySelectorAll('i').forEach((b, i) => b.classList.toggle('on', i < lvl)); }
   $('radio').style.visibility = fog < .05 ? 'hidden' : '';
   if (!ac) return;
-  mix(1 - fog, .55 + (1 - fog) * .35); drone.gain.value = screen === 'town' ? fog * .07 : 0;
+  mix(1 - fog); drone.gain.value = screen === 'town' ? fog * .07 : 0;
   if (hissHold != null) hiss.gain.value = hissHold; else if (!figure.on) hiss.gain.value = screen === 'town' && !busy ? close * close * .05 * fog * (.5 + Math.random()) : 0;
 }
 const STEP = 165, FIRST = 110, HOME = FIRST + G.places.length * STEP + 6, END = HOME + 150;
@@ -392,7 +440,7 @@ function drawRoom(dt) {
   R.over?.(); ctx.restore();
   if (R.dark?.()) drawDark();
   $('radio').style.visibility = 'hidden';
-  if (ac) { hiss.gain.value = hissHold ?? 0; drone.gain.value = R.dark?.() ? .05 : 0; R.dark?.() ? mix(.08, .5) : mix(1, R.auto ? 1.2 : .7); }
+  if (ac) { hiss.gain.value = hissHold ?? 0; drone.gain.value = R.dark?.() ? .05 : 0; R.dark?.() ? mix(.08) : R.auto ? mix(.3, true) : mix(1); }
   nearest(free, list);
 }
 function drawDark() { // only the flashlight
@@ -664,7 +712,7 @@ function show(...kids) { card.className = 'card'; card.replaceChildren(...kids.f
 function hide() { stopVoice(); cv.classList.remove('up'); $('overlay').hidden = true; busy = false; }
 function button(text, fn, cls = 'big') { const b = el('button', cls, text); b.type = 'button'; b.onclick = () => { play('tap'); fn(); }; return b; }
 let voiceBtn = null;
-function stopVoice() { voice.pause(); if (voiceBtn) voiceBtn.textContent = T.play; if (music) music.gain.value = .55; }
+function stopVoice() { voice.pause(); if (voiceBtn) voiceBtn.textContent = T.play; if (song) playSong(null); else if (music) music.gain.value = .55; }
 voice.onended = stopVoice;
 
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه').replace(/[أإآ]/g, 'ا')
@@ -712,7 +760,7 @@ function answerForm({ code, labels, label, answers, onRight, onWrong }) {
   f.onsubmit = e => {
     e.preventDefault();
     if (!inp.value.trim()) return inp.focus();
-    if (!answers || right(inp.value, answers)) { inp.blur(); onRight(inp.value.trim()); } else { play('no'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); inp.select(); onWrong(); }
+    if (!answers || right(inp.value, answers)) { inp.blur(); onRight(inp.value.trim()); } else { play('no'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); inp.select(); onWrong(inp.value); }
   };
   return f;
 }
@@ -853,7 +901,7 @@ function path() {
   card.classList.add('dark');
 }
 function toTable() {
-  mix(1, .8);
+  mix(1);
   $('goal').textContent = '';
   screen = 'table'; mode = 'jig'; modeAt = now; pieces = (save.placed || []).map(i => ({ i, locked: true })); sparks = []; layout(); save.table = true; store();
   $('catmove').hidden = false; if (pieces.every(p => p.locked)) { $('catmove').hidden = true; setMode('zoom'); }
@@ -897,16 +945,16 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft') keys.left = false; if (e.key === 'ArrowRight') keys.right = false; });
 addEventListener('blur', () => { keys.left = keys.right = false; });
 
-if (params.has('test')) window.sound = () => ({ songState, rate: song?.playbackRate.value, volume: songGain?.gain.value, cutoff: muffle?.frequency.value, from: song?.loopStart, to: song?.loopEnd });
+if (params.has('test')) window.sound = () => ({ song: !!song, level: songGain?.gain.value, music: music?.gain.value, eerie, rush, cutoff: muffle?.frequency.value, echo: echo?.gain.value, heard: heard.join(' ') }), window.spook = spook;
 const P = window.PLACES({
   G, save, me, r, glow, person, cat, pine, bulbs, shade, make, rng, clamp, lerp, part, el, button, show, dark, hide, toast, play, store, wheels, card,
-  enterRoom, leaveRoom, openClue, outcome, toTable, answerForm, hintLine, play_scene, pause, say: say_, GY: () => GY, now: () => now, ctx: () => ctx, hiss: v => { hissHold = v; },
+  enterRoom, leaveRoom, openClue, outcome, toTable, answerForm, hintLine, play_scene, pause, say: say_, GY: () => GY, now: () => now, ctx: () => ctx, hiss: v => { hissHold = v; }, playSong, songReady, unmute, quiet: () => muted,
   on(g, fn) { const keep = ctx; ctx = g; fn(); ctx = keep; },
 });
 if (params.has('test')) window.game = { me, save, on: () => room }; // lets the test script see where she is
 function enter() {
-  startSound(); screen = 'town'; $('title').hidden = true; $('hud').hidden = false; $('pad').hidden = false; hud(); drawMute();
-  fog = FOGS[save.solved]; pal.x = me.x - 17;
+  fog = eerie = FOGS[save.solved]; startSound(); screen = 'town'; $('title').hidden = true; $('hud').hidden = false; $('pad').hidden = false; hud(); drawMute();
+  pal.x = me.x - 17;
   if (save.table && !params.get('see')) return toTable();
   if (!save.letter && !params.get('see')) letter();
 }

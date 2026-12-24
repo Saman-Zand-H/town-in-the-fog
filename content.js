@@ -4,8 +4,9 @@
 window.GAME = {
   lang: 'en', // 'en' or 'fa'
 
-  her: { name: { en: 'You', fa: 'تو' }, hair: '#3b2417', hairStyle: 'long', skin: '#f2c9a4', coat: '#c8323f', scarf: '#fff1d6', glasses: false, hat: '' },
-  me: { name: 'Saman', hair: '#22181a', hairStyle: 'short', skin: '#e9b98f', coat: '#2f5d50', scarf: '#e8b84a', glasses: false, hat: '' },
+  // drawn from your photo: her short hair and checked scarf, your curls and black jacket
+  her: { name: { en: 'You', fa: 'تو' }, hair: '#3b2620', hairStyle: 'bob', skin: '#f3c8a6', coat: '#b4b1c4', scarf: '#a8352a', plaid: ['#f3e4c6', '#dd7a35'], earring: '#a98bff' },
+  me: { name: 'Saman', hair: '#1f1719', hairStyle: 'curly', skin: '#e6b48f', coat: '#2b2d3a', zip: '#aab0c4', stubble: '#b98a70', earring: '#dfe6ff' },
 
   // your cat, so the one in the game looks like the real one
   cat: { name: 'The cat', fur: '#8d8a94', belly: '#f4f1ea', stripes: true, eyes: '#8fd16a' },
@@ -19,9 +20,16 @@ window.GAME = {
   ],
   letterFrom: 'S.',
 
-  // Your song. Put the file in media/ and it replaces the music box. "from" and "to" pick the part that loops,
-  // for example from: '1:05', to: '1:35'. Leave both empty to loop the whole file.
-  music: { file: 'media/song.mp3', from: 0.5, to: 23.094 },
+  // The song guess on the phone line. "from" and "to" (in seconds) are the part of the file that loops.
+  song: {
+    file: 'media/song.mp3', from: 0.5, to: 23.094,
+    text: 'Nobody is talking yet. There’s only a song, from very far away.',
+    question: 'What’s this song called?',
+    answers: ['stressed out', 'stress out', 'stressed', 'استرسد اوت', 'استرسد آوت', 'استرست اوت', 'استرس اوت'], reveal: 'Stressed Out',
+    band: 'That’s the band. What’s the song called?',
+    hints: ['Two words. The band has a number in its name.', 'Twenty One Pilots. The first word starts with S.'],
+    after: 'The song stops. For a second there’s only breathing. Then a voice you know.',
+  },
 
   // The film guess in the cinema, before she puts the film back together.
   film: {
@@ -146,7 +154,7 @@ window.GAME = {
     },
     {
       type: 'phone', card: 'The Apology', name: 'The phone booth',
-      story: 'The static clears. It’s a very serious call about a rule you made yourself.',
+      story: 'It’s a very serious call, about a rule you made yourself.',
       question: 'You said that if I ever cheated on you, buying one thing could fix it. What was it?',
       answers: ['shrimp', 'shrimps', 'prawn', 'prawns', 'meygoo', 'meygu', 'meigoo', 'meigu', 'migoo', 'maygoo', 'میگو', 'shishlik', 'shishlick', 'shishleek', 'shishlic', 'shashlik', 'shishliq', 'شیشلیک', 'ششلیک'], reveal: 'shrimp or shishlik',
       hints: ["It's food. Of course it's food.", 'One comes from the sea, the other from the grill. Either one works.'],

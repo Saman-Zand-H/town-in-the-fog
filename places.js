@@ -125,7 +125,7 @@ function tree() {
 
 /* ---------- 3. the phone booth: a coin, then the right frequency ---------- */
 function phone() {
-  if (F.tuned) return openClue();
+  if (F.tuned) return F.song ? openClue() : songGuess();
   if (!save.choices.coin) { set('needCoin'); return look('The phone is ringing, but the slot wants a coin first. You don’t have one. You did pass someone who does, though. Someone cold and round.'); }
   if (F.paid) return tuner();
   look('You drop the coin in. The line opens, but there’s only static. Someone is talking behind it.', () => { set('paid'); tuner(); });
@@ -134,17 +134,28 @@ function tuner() {
   const GOAL = 97.3, k = make(560, 200), g = k.getContext('2d'), read = el('p', 'freq', '89.0'), inp = el('input', 'dial'); k.className = 'wave';
   Object.assign(inp, { type: 'range', min: 88, max: 108, step: .1, value: 89 }); inp.setAttribute('aria-label', 'Frequency');
   let near = 0, over = false, last = t();
-  const done = () => { if (over) return; over = true; api.hiss(null); set('tuned'); play('yes'); setTimeout(openClue, 500); };
+  const done = () => { if (over) return; over = true; api.hiss(null); set('tuned'); play('snap'); setTimeout(songGuess, 500); };
   function paint() {
     const v = +inp.value, clear = clamp(1 - Math.abs(v - GOAL) / 3.2, 0, 1), d = t() - last; last = t(); read.textContent = v.toFixed(1);
     g.fillStyle = '#0d1433'; g.fillRect(0, 0, 560, 200); g.strokeStyle = clear > .9 ? '#6fe08a' : '#ff8a5c'; g.lineWidth = 5; g.beginPath();
     for (let x = 0; x <= 560; x += 5) { const wave = Math.sin(x * .045 + t() * 6) * Math.sin(x * .011 + t()) * 62 * clear, y = 100 + wave + (Math.random() - .5) * 150 * (1 - clear); x ? g.lineTo(x, y) : g.moveTo(x, y); }
-    g.stroke(); if (!over) api.hiss(.012 + .07 * (1 - clear));
+    g.stroke(); if (!over) { api.hiss(.012 + .07 * (1 - clear)); api.playSong(clear ** 2 * .9); }
     if (Math.abs(v - GOAL) < .35) { near += d; g.fillStyle = '#6fe08a'; g.fillRect(0, 190, 560 * Math.min(1, near / 1.5), 10); if (near > 1.5) return done(); } else near = 0;
-    if (k.isConnected && !over) requestAnimationFrame(paint); else if (!over) api.hiss(null);
+    if (k.getClientRects().length && !over) requestAnimationFrame(paint); else if (!over) api.hiss(null);
   }
   panel('Only static', 'Turn the dial until the line is clear, then hold it there.', k, read, inp, help(['Try somewhere between 95 and 100.', 'It’s 97.3.'], done), away());
   requestAnimationFrame(paint);
+}
+
+async function songGuess() { // something is playing on the line: name the song
+  if (!await api.songReady()) { set('song'); return openClue(); } // no sound on this phone, so nothing to guess
+  const q = G.song, note_ = el('p', 'say'); note_.setAttribute('aria-live', 'polite');
+  const done = text => { set('song'); api.playSong(null); play('yes'); look(text, openClue); };
+  let playing = !api.quiet();
+  const b = button('', () => { playing = !playing; if (playing) { api.unmute(); api.playSong(1); } else api.playSong(null); name(); }, 'play'), name = () => { b.textContent = playing ? 'Stop the song' : 'Play the song'; };
+  name(); if (playing) api.playSong(1);
+  panel('The line is clear', q.text, b, el('p', 'q', q.question), answerForm({ label: 'Check', answers: q.answers, onRight: () => done(q.after), onWrong: v => { note_.textContent = /twenty|21|pilot|پایلت|پایلوت/i.test(v) ? q.band : 'Not that one.'; } }), note_,
+    help(q.hints, () => done(`It was “${q.reveal}”. ${q.after}`)), away());
 }
 
 /* ---------- 4. the cinema ---------- */
@@ -271,7 +282,7 @@ const home = {
     night(92, y - 92, 44, 38);
     if (save.choices.coin) { const x = 106, b = y - 62; r(x, b - 14, 12, 14, '#f4f8ff'); r(x + 2, b - 24, 9, 10, '#f4f8ff'); r(x + 3, b - 30, 7, 6, '#2a1b2e'); r(x + 1, b - 25, 11, 1, '#2a1b2e'); r(x + 4, b - 20, 1, 1, '#2a1b2e'); if (save.choices.coin === 'button') r(x + 8, b - 20, 1, 1, '#c8323f'); r(x + 6, b - 18, 4, 1, '#ff9d3c'); }
     r(92, y - 92, 44, 1, '#2a1b2e');
-    for (const [x, h] of [[150, 14], [168, 11], [184, 15]]) { r(x, y - 88, 13, h + 3, '#e8b84a'); r(x + 2, y - 86, 9, h - 1, '#fff1d6'); r(x + 3, y - 82, 3, 5, G.her.coat); r(x + 7, y - 83, 3, 6, G.me.coat); }
+    for (const [x, h] of [[150, 14], [168, 11], [184, 15]]) { r(x, y - 88, 13, h + 3, '#e8b84a'); r(x + 2, y - 86, 9, h - 1, '#fff1d6'); r(x + 3, y - 82, 3, 5, G.her.scarf); r(x + 7, y - 83, 3, 6, G.me.coat); }
     r(92, y - 20, 46, 20, '#2f5d50'); r(90, y - 28, 50, 12, '#3a7363'); r(88, y - 22, 6, 22, '#28503f'); r(136, y - 22, 6, 22, '#28503f');
     r(154, y - 17, 40, 4, '#c98a5c'); r(158, y - 13, 3, 13, '#8b5242'); r(187, y - 13, 3, 13, '#8b5242'); [['#1d2c70', 160], ['#b3202c', 167], ['#dfe8fb', 174], ['#1f5240', 181]].forEach(([c, x], i) => { r(x, y - 20 - i % 2, 5, 3, c); });
     pine(217, y + 2, 60, '#2f6b52', '#4d8c70'); for (let i = 0; i < 14; i++) if ((Math.floor(t() * 2) + i) % 4) r(217 + Math.sin(i * 2.4) * (2 + i), y - 50 + i * 3.4, 2, 2, ['#ff5c5c', '#ffd25c', '#6fe08a', '#6fb7ff'][i % 4]); r(216, y - 64, 3, 7, '#ffe09a'); r(214, y - 62, 7, 3, '#ffe09a'); glow(217, y - 60, 40, '#ffd25c', .6);
