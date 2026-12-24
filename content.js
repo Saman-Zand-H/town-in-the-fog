@@ -9,7 +9,7 @@ window.GAME = {
   me: { name: 'Saman', hair: '#1f1719', hairStyle: 'curly', skin: '#e6b48f', coat: '#2b2d3a', zip: '#aab0c4', stubble: '#b98a70' },
 
   // your cat, so the one in the game looks like the real one
-  cat: { name: 'The cat', fur: '#8d8a94', belly: '#f4f1ea', stripes: true, eyes: '#8fd16a' },
+  cat: { name: 'The cat', fur: '#dfac6b', cream: '#fdeed6', eyes: '#1d141c' },
 
   title: 'The Town in the Fog',
   intro: 'Something of yours is hidden here.\nFive memories. Only you can find them.',
@@ -84,9 +84,9 @@ window.GAME = {
     },
     cat: {
       after: 3, name: 'The cat',
-      text: 'A cat is sitting in the snow, looking like it has been running this whole town.',
+      text: 'A cat is sitting in the snow, looking like he runs this whole town.',
       options: [
-        { id: 'pet', label: 'Pet the cat', then: "Best decision you've made tonight. It's coming with you.", toast: '{cat} will remember that.' },
+        { id: 'pet', label: 'Pet the cat', then: "Best decision you've made tonight. He's coming with you.", toast: '{cat} will remember that.' },
         { id: 'leave', label: 'Keep walking', then: 'You keep walking. So does the cat. It was never your decision.', toast: '{cat} will remember that.' },
       ],
       silent: 'leave',

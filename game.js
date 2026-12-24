@@ -336,17 +336,29 @@ function person(x, y, look, { walk = 0, face = 1, wave = false } = {}) {
   ctx.restore();
 }
 
-function cat(x, y, face, sit, step = 0) {
-  const { fur, belly, eyes, stripes } = G.cat, dk = shade(fur, stripes ? .68 : .88), st = step ? Math.round(Math.sin(step)) : 0;
+function cat(x, y, face, sit, step = 0) { // a golden kitten: mostly fluff and eyes
+  const { fur, cream, eyes } = G.cat, dk = shade(fur, .84), soft = shade(fur, 1.13), pink = '#f3b09c', st = step ? Math.round(Math.sin(step)) : 0;
+  const dots = (col, list) => list.forEach(([a, b, w = 1, h = 1]) => r(a, b, w, h, col));
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(face, 1);
-  if (sit) { r(-5, -7, 9, 7, fur); r(-3, -10, 7, 4, fur); r(1, -9, 3, 7, belly); r(1, -1, 5, 1, belly); r(-9, -2, 5, 2, dk); r(-10, -5, 2, 4, dk); if (stripes) { r(-5, -6, 3, 1, dk); r(-5, -4, 2, 1, dk); } }
-  else { r(-7, -9, 13, 5, fur); r(-4, -5, 8, 1, belly); r(-6 - st, -4, 2, 4, fur); r(-3 + st, -4, 2, 4, dk); r(1 + st, -4, 2, 4, dk); r(4 - st, -4, 2, 4, fur); r(-9, -15, 2, 8, dk); r(-8, -17, 2, 3, dk); if (stripes) for (const i of [-5, -2, 1]) r(i, -9, 1, 3, dk); }
-  const hx = sit ? -3 : 3, hy = sit ? -17 : -16;
-  r(hx, hy, 10, 7, fur); r(hx, hy - 2, 3, 2, fur); r(hx + 7, hy - 2, 3, 2, fur); r(hx + 1, hy - 3, 1, 1, fur); r(hx + 8, hy - 3, 1, 1, fur); r(hx + 1, hy - 1, 1, 1, '#e8a5a0'); r(hx + 8, hy - 1, 1, 1, '#e8a5a0');
-  if (stripes) { r(hx + 4, hy, 1, 2, dk); r(hx + 6, hy, 1, 2, dk); }
-  r(hx + 3, hy + 4, 5, 3, belly); r(hx + 5, hy + 4, 1, 1, '#d9707a');
-  for (const e of [2, 7]) { if (now % 4 < .15) r(hx + e, hy + 3, 2, 1, dk); else { r(hx + e, hy + 2, 2, 2, eyes); r(hx + e + 1, hy + 2, 1, 2, '#1a1428'); } }
-  r(hx + 1, hy + 7, 8, 1, '#c8323f'); r(hx + 5, hy + 8, 1, 1, '#e8b84a');
+  if (sit) {
+    dots(dk, [[-10, -4, 5, 4], [-11, -7, 4, 5], [-12, -6, 1, 3]]); dots(soft, [[-10, -7, 2, 1], [-9, -4, 2, 1]]); dots(cream, [[-11, -9, 2, 2], [-10, -8, 2, 1]]); // tail
+    dots(fur, [[-6, -8, 11, 8], [-7, -6, 1, 6], [-5, -11, 9, 4], [-6, -10, 1, 1], [-8, -4, 1, 2]]);
+    dots(dk, [[-6, -5, 1, 3], [-5, -2, 3, 1], [-4, -7, 1, 2], [-2, -5, 1, 2]]); dots(soft, [[-5, -9, 2, 1], [-3, -4, 1, 2], [-1, -8, 1, 2]]);
+    dots(cream, [[0, -11, 6, 5], [6, -10, 1, 3], [1, -6, 4, 1], [2, -5, 2, 1], [-1, -10, 1, 2]]); // chest
+    dots(fur, [[1, -4, 2, 3], [5, -5, 1, 4]]); dots(dk, [[3, -4, 1, 4]]); dots(cream, [[0, -1, 3, 1], [4, -1, 3, 1]]);
+  } else {
+    dots(fur, [[-10, -14, 4, 7], [-11, -13, 1, 5], [-9, -7, 3, 2]]); dots(dk, [[-7, -13, 1, 5], [-10, -10, 2, 1]]); dots(cream, [[-10, -16, 3, 2], [-11, -15, 1, 2]]);
+    for (const [a, col] of [[-6 - st, fur], [-3 + st, dk], [0 + st, dk], [3 - st, fur]]) { r(a, -4, 3, 3, col); r(a, -1, 3, 1, cream); }
+    dots(fur, [[-7, -10, 13, 7], [-8, -9, 1, 5], [-5, -11, 6, 1]]); dots(dk, [[-6, -8, 1, 2], [-3, -9, 1, 2], [-5, -5, 2, 1]]); dots(soft, [[-5, -10, 3, 1], [-1, -8, 1, 2], [-2, -6, 2, 1]]);
+    dots(cream, [[2, -9, 5, 5], [7, -8, 1, 3], [-5, -3, 2, 1], [-1, -3, 2, 1], [-3, -4, 7, 1]]);
+  }
+  const hx = sit ? -4 : 1, hy = sit ? -18 : -17;
+  for (const e of [0, 8]) { r(hx + e, hy - 2, 3, 3, fur); r(hx + e + (e ? 1 : 0), hy - 3, 2, 1, cream); r(hx + (e ? 10 : 0), hy - 2, 1, 2, cream); r(hx + 1 + e, hy - 2, 1, 2, pink); }
+  dots(fur, [[hx, hy, 11, 6], [hx + 1, hy - 1, 9, 8]]); dots(soft, [[hx + 2, hy, 7, 1]]); dots(dk, [[hx + 4, hy - 1, 1, 2], [hx + 6, hy - 1, 1, 2], [hx, hy + 2], [hx + 10, hy + 2]]);
+  dots(cream, [[hx - 1, hy + 3, 2, 3], [hx + 10, hy + 3, 2, 3], [hx, hy + 6, 2, 1], [hx + 9, hy + 6, 2, 1], [hx + 3, hy + 4, 5, 3]]); // fluffy cheeks and chin
+  r(hx + 5, hy + 3, 1, 1, '#d9796c'); r(hx + 5, hy + 5, 1, 1, '#c98f7c');
+  for (const e of [2, 7]) { if (now % 4 > 3.85) r(hx + e, hy + 3, 2, 1, dk); else { r(hx + e, hy + 1, 2, 3, eyes); r(hx + e + 1, hy + 1, 1, 1, '#fff'); } }
+  ctx.globalAlpha = .55; dots('#fff', [[hx - 4, hy + 4, 3, 1], [hx - 3, hy + 6, 2, 1], [hx + 12, hy + 4, 3, 1], [hx + 12, hy + 6, 2, 1]]); ctx.globalAlpha = 1;
   ctx.restore();
 }
 const figure = { on: false, x: 0, walk: 0, stop: false };
