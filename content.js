@@ -41,13 +41,13 @@ window.GAME = {
     after: 'Of course. He was put together from pieces, too. But when you open the box, there’s a different film inside. It’s cut into four, and you two are in it.',
   },
 
-  // Five notes hidden around the town, in your voice. Make them yours.
+  // Five notes hidden around the town, in the order she finds them: the snow, the café, the cinema, the snow again, home.
   notes: [
-    "The town is quieter without you. Even Danny keeps checking the door.",
-    "I tried to make your coffee the way you like it. Then I drank it. It was terrible. Come back.",
-    "I still leave you the good seat.",
-    "If you're reading this, you're going the right way. One more light.",
-    "You found this one, so you're home. Look behind you.",
+    "Honey, everything feels dimmer without you. I really miss you. Danny keeps checking the door, and I've stopped pretending I don't do it too.",
+    "All I want right now is to put my head on your shoulder and stay there until they throw us out. I think about that shoulder more than is normal, honey.",
+    "I miss half of every film we watch, because I'm looking at you. I know your face by heart, and I still can't stop looking.",
+    "You're the first thing I think about when I wake up and the last thing before I sleep. I want nothing but your love, honey. This Christmas, next Christmas, and every one after that.",
+    "You found all of it, honey. The soup, the ring, the shrimp, the terrible decisions in the woods, that day in September. I'd live every one of them again, in any order, as long as it's with you. I'm completely, hopelessly in love with you. Come home soon. Merry Christmas.",
   ],
 
   // The moments between the clues. "after" is how many clues are solved when it happens.
