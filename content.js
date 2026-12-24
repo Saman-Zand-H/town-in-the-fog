@@ -5,8 +5,8 @@ window.GAME = {
   lang: 'en', // 'en' or 'fa'
 
   // drawn from your photo: her short hair and checked scarf, your curls and black jacket
-  her: { name: { en: 'You', fa: 'تو' }, hair: '#3b2620', hairStyle: 'bob', skin: '#f3c8a6', coat: '#b4b1c4', scarf: '#a8352a', plaid: ['#f3e4c6', '#dd7a35'], earring: '#a98bff' },
-  me: { name: 'Saman', hair: '#1f1719', hairStyle: 'curly', skin: '#e6b48f', coat: '#2b2d3a', zip: '#aab0c4', stubble: '#b98a70', earring: '#dfe6ff' },
+  her: { name: { en: 'You', fa: 'تو' }, hair: '#3b2620', hairStyle: 'bob', skin: '#f3c8a6', coat: '#b4b1c4', scarf: '#a8352a', plaid: ['#f3e4c6', '#dd7a35'] },
+  me: { name: 'Saman', hair: '#1f1719', hairStyle: 'curly', skin: '#e6b48f', coat: '#2b2d3a', zip: '#aab0c4', stubble: '#b98a70' },
 
   // your cat, so the one in the game looks like the real one
   cat: { name: 'The cat', fur: '#8d8a94', belly: '#f4f1ea', stripes: true, eyes: '#8fd16a' },

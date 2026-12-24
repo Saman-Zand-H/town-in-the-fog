@@ -318,16 +318,16 @@ function person(x, y, look, { walk = 0, face = 1, wave = false } = {}) {
   r(-5, -25, 10, 10, skin); r(4, -20, 1, 1, shade(skin, .86));
   if (look.stubble) { r(-2, -17, 7, 2, look.stubble); r(-3, -19, 1, 3, look.stubble); r(3, -19, 2, 1, look.stubble); r(3, -18, 2, 1, '#c9766c'); }
   else { r(1, -19, 2, 1, '#eb9a8c'); r(3, -18, 2, 1, '#c4524f'); }
-  r(2, -22, 1, 2, '#2a1b2e'); r(1, -24, 3, 1, hair);
+  r(2, -22, 1, 2, '#2a1b2e'); r(2, -24, 2, 1, hair);
   if (curly) { // messy curls, over the forehead and down the back of the neck
-    r(-6, -27, 11, 3, hair); r(-7, -25, 4, 8, hair); r(-6, -17, 3, 2, hair); r(-8, -23, 1, 3, hair); r(-8, -19, 1, 2, hair);
-    r(-5, -28, 3, 1, hair); r(-1, -29, 4, 2, hair); r(3, -28, 2, 2, hair); r(5, -26, 1, 2, hair); r(-3, -24, 2, 2, hair); r(0, -25, 2, 1, hair); r(4, -24, 1, 1, hair);
+    r(-6, -27, 11, 2, hair); r(-7, -25, 4, 8, hair); r(-6, -17, 3, 2, hair); r(-8, -23, 1, 3, hair); r(-8, -19, 1, 2, hair);
+    r(-5, -28, 3, 1, hair); r(-1, -29, 4, 2, hair); r(3, -28, 2, 2, hair); r(5, -26, 1, 2, hair); r(-3, -24, 2, 2, hair); r(-1, -25, 2, 1, hair);
     r(-4, -27, 2, 1, light); r(0, -28, 2, 1, light); r(-6, -23, 1, 2, light); r(-5, -19, 1, 1, light); r(3, -26, 1, 1, light);
   } else { // a short bob, tucked behind the ear
-    r(-6, -27, 10, 2, hair); r(-5, -28, 8, 1, hair); r(-7, -26, 4, 11, hair); r(-8, -23, 1, 7, hair); r(-3, -25, 3, 1, hair); r(-3, -24, 2, 2, hair); r(4, -26, 1, 4, hair);
+    r(-6, -27, 10, 2, hair); r(-5, -28, 8, 1, hair); r(-7, -26, 4, 11, hair); r(-8, -23, 1, 7, hair); r(-3, -25, 3, 1, hair); r(-3, -24, 2, 2, hair); r(4, -26, 1, 2, hair);
     r(-4, -27, 5, 1, light); r(-6, -24, 1, 5, light);
   }
-  r(-2, -21, 1, 2, shade(skin, .86)); if (look.earring) r(-2, -19, 1, 1, look.earring);
+  r(-2, -21, 1, 2, shade(skin, .86));
   if (scarf) { // big, warm and checked
     const [cream, orange] = plaid;
     r(-6, -16, 12, 4, scarf); r(-5, -12, 4, 8, scarf); r(-7, -15, 1, 2, scarf);
@@ -482,7 +482,7 @@ function drawWorld(dt) {
   const all = save.solved >= G.places.length;
   draw.home(HOME, all);
   r(62, GY - 9, 13, 9, '#f4f8ff'); r(64, GY - 17, 9, 8, '#f4f8ff'); r(66, GY - 22, 5, 6, '#f4f8ff'); r(65, GY - 23, 7, 1, '#2a1b2e'); r(66, GY - 27, 5, 4, '#2a1b2e'); r(69, GY - 20, 1, 1, '#2a1b2e'); r(71, GY - 19, 3, 1, '#ff9d3c'); r(65, GY - 17, 7, 2, '#c8323f');
-  if (all) person(HOME + 72, GY + 3, G.me, { face: -1, wave: !busy });
+  if (all) person(HOME + 77, GY + 3, G.me, { face: -1, wave: !busy && HOME + 77 - me.x > 26 });
   if (save.solved === 3 && !save.choices.cat) cat(FIRST + 2 * STEP + 152, GY + 4, -1, true);
   if (figure.on) { if (!figure.stop) { figure.x += dt * 27; figure.walk += dt * 5; } drawFigure(); }
   if (screen === 'town' && !busy) {
