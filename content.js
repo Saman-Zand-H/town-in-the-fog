@@ -9,7 +9,7 @@ window.GAME = {
   me: { name: 'Saman', hair: '#1f1719', hairStyle: 'curly', skin: '#e6b48f', coat: '#2b2d3a', zip: '#aab0c4', stubble: '#b98a70' },
 
   // your cat, so the one in the game looks like the real one
-  cat: { name: 'The cat', fur: '#dfac6b', cream: '#fdeed6', eyes: '#1d141c' },
+  cat: { name: 'Danny', fur: '#dfac6b', cream: '#fdeed6', eyes: '#1d141c' },
 
   title: 'The Town in the Fog',
   intro: 'Something of yours is hidden here.\nFive memories. Only you can find them.',
@@ -43,7 +43,7 @@ window.GAME = {
 
   // Five notes hidden around the town, in your voice. Make them yours.
   notes: [
-    "The town is quieter without you. Even the cat keeps checking the door.",
+    "The town is quieter without you. Even Danny keeps checking the door.",
     "I tried to make your coffee the way you like it. Then I drank it. It was terrible. Come back.",
     "I still leave you the good seat.",
     "If you're reading this, you're going the right way. One more light.",
@@ -83,7 +83,7 @@ window.GAME = {
       silent: 'button',
     },
     cat: {
-      after: 3, name: 'The cat',
+      after: 3, name: 'Danny',
       text: 'A cat is sitting in the snow, looking like he runs this whole town.',
       options: [
         { id: 'pet', label: 'Pet the cat', then: "Best decision you've made tonight. He's coming with you.", toast: '{cat} will remember that.' },
@@ -104,7 +104,7 @@ window.GAME = {
       name: 'The last train',
       options: [
         { id: 'caught', label: 'Caught it', then: 'You jump on just as the doors close. The fog hits the glass and slides away.', toast: 'You caught the last train.' },
-        { id: 'missed', label: 'Missed it. Almost.', then: 'The train leaves without you. Then it stops. Then it comes back. The driver is the cat.', toast: 'You’re never telling anyone about this.' },
+        { id: 'missed', label: 'Missed it. Almost.', then: 'The train leaves without you. Then it stops. Then it comes back. The driver is {cat}.', toast: 'You’re never telling anyone about this.' },
       ],
     },
     door: {

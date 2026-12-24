@@ -35,7 +35,7 @@ const T = {
 };
 Object.assign(T, T.en, {
   read: 'Fold the letter', on: 'Go on', path: 'See your path', yours: 'Your path', locked: 'Locked', back: 'Back',
-  ending: pet => (pet ? 'Ending: Home (with the cat)' : 'Ending: Home (the cat came anyway)'), stats: 'Players: 1. Players who got this ending: 100%.', guessWas: g => `Your guess: “${g}”. The answer is at home.`,
+  ending: pet => (pet ? `Ending: Home (with ${tr(G.cat.name)})` : `Ending: Home (${tr(G.cat.name)} came anyway)`), stats: 'Players: 1. Players who got this ending: 100%.', guessWas: g => `Your guess: “${g}”. The answer is at home.`,
 }, LANG === 'fa' ? T.fa : {});
 if (G.title) { T.title = tr(G.title); T.intro = tr(G.intro); }
 document.documentElement.lang = LANG;

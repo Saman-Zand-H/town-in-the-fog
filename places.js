@@ -213,7 +213,7 @@ function key() {
   ask('Something shines under the popcorn machine. A key! Your hand doesn’t fit.', [
     ['Ask {cat}', () => (save.choices.cat === 'pet'
       ? got('{cat} looks at you, then at the key. One lazy paw later, it’s yours.')
-      : ask('{cat} looks at you. He remembers.', [['Say sorry and pet the cat', () => got('Apology accepted. The key comes sliding across the floor.')]]))],
+      : ask('{cat} looks at you. He remembers.', [['Say sorry and pet {cat}', () => got('Apology accepted. The key comes sliding across the floor.')]]))],
     ['Leave it for now', () => {}],
   ]);
 }
